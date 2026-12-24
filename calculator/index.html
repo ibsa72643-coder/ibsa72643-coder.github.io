@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Calculator | Ibsa Abosa Abdisa</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .calc {
+      background: #0f172a;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+    .screen {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: right;
+      margin-bottom: 1rem;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      word-break: break-all;
+    }
+    .prev { color: #94a3b8; font-size: 0.9rem; min-height: 1.2rem; }
+    .curr { font-size: 2rem; font-weight: 700; }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 1rem 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #334155;
+      color: #f8fafc;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.75; }
+    .op { background: #1d4ed8; }
+    .util { background: #475569; color: #e2e8f0; }
+    .eq { background: #16a34a; grid-column: span 2; }
+    .zero { grid-column: span 2; }
+    .back-link {
+      margin-top: 1.2rem;
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div class="screen">
+      <div class="prev" id="prev"></div>
+      <div class="curr" id="curr">0</div>
+    </div>
+    <div class="keys">
+      <button class="util" onclick="clearAll()">C</button>
+      <button class="util" onclick="delOne()">⌫</button>
+      <button class="util" onclick="appendOp('%')">%</button>
+      <button class="op" onclick="appendOp('/')">÷</button>
+
+      <button onclick="appendNum('7')">7</button>
+      <button onclick="appendNum('8')">8</button>
+      <button onclick="appendNum('9')">9</button>
+      <button class="op" onclick="appendOp('*')">×</button>
+
+      <button onclick="appendNum('4')">4</button>
+      <button onclick="appendNum('5')">5</button>
+      <button onclick="appendNum('6')">6</button>
+      <button class="op" onclick="appendOp('-')">−</button>
+
+      <button onclick="appendNum('1')">1</button>
+      <button onclick="appendNum('2')">2</button>
+      <button onclick="appendNum('3')">3</button>
+      <button class="op" onclick="appendOp('+')">+</button>
+
+      <button class="zero" onclick="appendNum('0')">0</button>
+      <button onclick="appendNum('.')">.</button>
+      <button class="eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <a class="back-link" href="https://github.io">← Back to Portfolio</a>
+
+  <script>
+    let current = '0';
+    let previous = '';
+    let operator = null;
+
+    const currEl = document.getElementById('curr');
+    const prevEl = document.getElementById('prev');
+
+    function updateDisplay() {
+      currEl.textContent = current;
+      prevEl.textContent = operator ? `${previous} ${operator}` : '';
+    }
+
+    function appendNum(num) {
+      if (num === '.' && current.includes('.')) return;
+      if (current === '0' && num !== '.') {
+        current = num;
+      } else {
+        current += num;
+      }
+      updateDisplay();
+    }
+
+    function appendOp(op) {
+      if (operator !== null) calculate();
+      previous = current;
+      operator = op;
+      current = '0';
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = '0';
+      previous = '';
+      operator = null;
+      updateDisplay();
+    }
+
+    function delOne() {
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (operator === null || previous === '') return;
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      if (operator === '/' && b === 0) {
+        current = 'Error';
+        operator = null;
+        previous = '';
+        updateDisplay();
+        return;
+      }
+      let res;
+      switch (operator) {
+        case '+': res = a + b; break;
+        case '-': res = a - b; break;
+        case '*': res = a * b; break;
+        case '/': res = a / b; break;
+        case '%': res = a % b; break;
+      }
+      current = String(Math.round(res * 1e9) / 1e9);
+      operator = null;
+      previous = '';
+      updateDisplay();
+    }
+  </script>
+</body>
+</html>
